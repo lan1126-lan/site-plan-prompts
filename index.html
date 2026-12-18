@@ -1,0 +1,424 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>彩平指令台 · 生成与编辑</title>
+<style>
+:root{--green:#14634f;--dark:#103e35;--mint:#e6f4ec;--ink:#1b302c;--mute:#647571;--border:#dfe6e1;--back:#f4f6f3;--accent:#208569;--shadow:0 2px 5px #1a453006,0 8px 24px #284f361f}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#ccd6d0 transparent}
+html{height:100%;background:var(--back)}
+body{margin:0;font:14px/1.55 Inter,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:9px;background:none;min-height:34px;padding:5px 10px;font-weight:500;transition:background .16s,color .16s,border .16s,box-shadow .16s,transform .15s}
+button svg,span svg{flex:none;width:18px;height:18px}button:disabled{cursor:default;opacity:.37}
+button:active:enabled{transform:scale(.975)}
+button:hover:enabled{background:#edf2ee;color:var(--green)}
+:focus-visible{outline:3px solid #7dc7ac;outline-offset:2px}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}
+h2{font-size:17px;line-height:1.4;letter-spacing:.15px}small,.muted{color:var(--mute);font-size:13px;font-weight:400}
+.row,.line,.brand,.toolbar,.tabs,.mark,.steps,.title{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between}.line{gap:6px}.toolbar{gap:4px}
+nav{background:#fff;border-bottom:1px solid var(--border)}
+.wrap{max-width:1520px;padding:0 clamp(20px,3.8vw,64px);margin:auto}
+nav .row{height:68px}
+.brand h1{font-size:21px;letter-spacing:.5px}.brand>svg{width:37px;height:37px}.sep{width:1px;height:18px;background:#dce4df;margin:0 9px}
+.brand small{letter-spacing:.8px;color:#71817b;font-size:12px}
+.icon{padding:0;width:34px;height:34px;flex:none;color:#50645d}
+.outline{background:white;border:1px solid #d7e1db}
+.outline:hover:enabled{border-color:#89b5a1;background:#f6fdf9}
+main.wrap{display:grid;grid-template-columns:minmax(480px, .87fr) minmax(0,1.13fr);gap:22px;align-items:start;padding-top:22px;padding-bottom:22px}
+aside{min-width:0;display:grid;gap:14px}
+.card{background:#fff;border:1px solid var(--border);box-shadow:0 2px 4px #17372003;border-radius:17px;min-width:0}
+section.card{padding:21px 23px}
+.hero{isolation:isolate;position:relative;overflow:hidden;background:#e6f1e3;border-color:#d5e4d7;color:var(--dark);min-height:144px;text-align:left;display:block;width:100%;padding:18px 24px;border-radius:17px}
+.hero svg.art{width:auto;height:100%;position:absolute;right:0;top:0;z-index:-1}
+.hero:hover:enabled{background:#e6f1e3;color:var(--dark);border-color:#8bb99f;box-shadow:0 3px 10px #1945290d}
+.hero:hover .swap{box-shadow:0 1px 6px #25463320;background:white}
+.hero .eyebrow{display:flex;align-items:center;gap:6px;color:#4d7362;font-size:12px;letter-spacing:1.5px;font-weight:600}
+.eyebrow svg{width:15px;height:15px}
+.hero strong{font-size:26px;display:block;letter-spacing:.5px;line-height:1.4;margin:5px 0 11px;font-weight:700}
+.swap{background:#ffffffed;font-size:13px;border:1px solid #c5d8c9;border-radius:8px;display:inline-flex;gap:7px;align-items:center;padding:5px 11px}.swap svg{width:15px;height:15px}
+.num{color:var(--green);font:600 12px/1.2 Consolas,monospace;display:grid;place-items:center;background:var(--mint);width:27px;height:24px;border-radius:7px}
+.grid{display:grid;gap:9px;margin-top:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid button{background:#fff;position:relative;border-color:#dce3de;height:43px;font-size:14px;padding:0 4px;gap:7px;color:#45534e}
+.grid button svg{color:#6c7d74}
+.grid button:hover{background:#f6faf8;border-color:#85b49e}
+.grid button.on{color:#0e6149;background:#edf8f1;border-color:#389675;font-weight:600}
+.grid button.on svg{color:#19755b}
+.grid button.on:after,.choice.on:after{content:"";position:absolute;right:-1px;top:-1px;width:16px;height:14px;background:#218364 url("data:image/svg+xml,%3Csvg viewBox='0 0 12 12' width='11' height='11' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m3 6 2 2 4-4' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat;border-radius:0 8px 0 8px}
+#order{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.ord{margin-top:17px;padding-top:14px;border-top:1px dashed #dee5de}.ord .row{font-size:13px;font-weight:600}.ord small{font-size:12px}
+#order button{min-height:30px;background:#f2f5f2;font-size:12px;border:1px solid #e8ede9;gap:5px;padding:3px 7px;border-radius:7px;cursor:grab}
+#order button b{font:600 12px/17px "Segoe UI",sans-serif;text-align:center;min-width:17px;border-radius:5px;background:white;color:var(--green);border:1px solid #e1e8e2}
+#order button svg{width:12px;height:14px;color:#8fa098}
+#order button:hover,#order button.over{color:var(--green);border-color:#79ac97;background:#e6f4ec}
+#mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#f1f4f1;padding:4px;margin:16px 0 10px;border-radius:11px}
+#mode button{min-height:37px;color:#52615b;padding:4px}
+#mode .on{background:white;color:var(--green);box-shadow:0 1px 5px #25433322;font-weight:650}
+#rule{font-size:13px;color:#586c64;line-height:1.65;margin-bottom:15px}
+#rule svg{width:15px;height:15px;vertical-align:-3px;margin-right:6px;color:#628f7d}
+.fields{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
+.fields:has(#refbox[hidden]){grid-template-columns:1fr}
+label{font-size:13px;font-weight:600;display:block;min-width:0}
+label small{font-size:12px;margin-left:5px}
+input,select{border:1px solid #d9e1dc;border-radius:8px;width:100%;background:white;padding:0 10px;height:39px;display:block;margin-top:6px;font-weight:400;font-size:14px}
+::placeholder{color:#88958e}input:focus,select:focus{border-color:#369477;outline:none;box-shadow:0 0 0 3px #25907116}
+.tiny{font-size:13px;color:var(--green);min-height:26px;padding:3px 6px}
+#layers{grid-template-columns:repeat(3,minmax(0,1fr))}#layers button{height:39px}
+.caption{margin:13px 0 0;color:#75827b;font-size:12px}
+article{display:flex;flex-direction:column;position:sticky;top:18px;height:calc(100dvh - 112px);min-height:480px;overflow:hidden;box-shadow:0 3px 12px #244a3505!important}
+.edithead{padding:20px 25px;border-bottom:1px solid #e6ebe7;gap:6px}
+.edithead h2{font-size:19px}
+.live{width:7px;height:7px;border-radius:50%;background:#2b9368;box-shadow:0 0 0 4px #e5f5ec;display:inline-block;margin:0 2px}
+.tabs{gap:1px;padding:3px;background:#eff3f0;border-radius:9px}
+.tabs button{color:#54635b;border-radius:7px;font-size:13px;min-height:29px;padding:3px 10px}
+.tabs .on{background:#fff;color:var(--green);box-shadow:0 1px 4px #193b2921;font-weight:600}
+.tabs button svg{width:15px;height:15px}
+#out{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 28px 20px;scroll-padding:8px}
+.block{padding:18px 0 16px;border-bottom:1px solid #e8ede9;position:relative}
+.block:last-child{border:0}
+.block .title{gap:8px;font-weight:650;font-size:15px}
+.mark{width:26px;height:26px;background:#eaf5ef;color:var(--green);border-radius:7px;justify-content:center}
+.mark svg{width:16px;height:16px}
+.block .icon{min-height:28px;height:28px;width:28px;color:#809088}
+.block .icon svg{width:15px;height:15px}
+.block:hover .icon,.block:focus-within .icon{color:var(--green)}
+.block.dirty .title:after{content:"已编辑";font-size:11px;color:#976028;background:#fff3dc;font-weight:500;border-radius:5px;padding:1px 6px}
+.block .restore{display:none}.block.dirty .restore{display:inline-flex}
+textarea{display:block;margin:6px -7px -3px;border:1px solid transparent;border-radius:7px;line-height:1.86;padding:3px 6px;width:calc(100% + 14px);color:#394641;font-size:15px;outline:none;resize:none;background:none;overflow:hidden;field-sizing:content}
+textarea:hover{background:#f7f9f7}
+textarea:focus{border-color:#63ab90;box-shadow:0 0 0 3px #25907110;background:#fcfffd}
+#plain{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.95;padding:20px 2px;color:#293d34}
+#plain::selection,textarea::selection{background:#bce5d2}
+footer{padding:15px 24px 17px;border-top:1px solid #e4eae5;display:flex;gap:10px;align-items:center;box-shadow:0 -5px 18px #253e2b04}
+footer button{height:44px;padding:0 16px}
+.primary,.primary:hover:enabled{background:#135f4c;color:white;border-color:#135f4c;font-size:15px;font-weight:600}
+.primary:hover:enabled{background:#0c4c3d;box-shadow:0 3px 9px #173b2e25}
+#copy{flex:1}#copy small{font-size:12px;color:#c0e1d5;margin-left:3px;font-weight:400}
+#count{font-variant-numeric:tabular-nums;color:#63756c;font-size:13px}
+#logBtn{padding:0 5px;font-size:13px;color:#65756d}#logBtn svg{width:16px}
+#warning{background:#fff6e6;color:#84551e;padding:10px 24px;font-size:13px}
+#warning button{text-decoration:underline;padding:0;min-height:24px;font-size:13px}
+dialog{width:min(510px,94vw);max-height:86dvh;box-shadow:0 18px 80px #08251736;border:1px solid #e1e6e1;border-radius:18px;padding:22px 24px;color:inherit}
+dialog::backdrop{background:#10292155;backdrop-filter:blur(3px)}
+#body{margin-top:12px}#body h3{font-size:15px;margin:18px 0 5px}#body p{color:#556760;line-height:1.8}
+.choice{display:flex;position:relative;padding:10px 14px;width:100%;border-color:var(--border);margin:7px 0;justify-content:flex-start;gap:15px;text-align:left;white-space:normal}
+.choice b{color:var(--green);font-size:16px;width:20px;text-align:center}.choice small{display:block;margin-top:1px}
+.choice.on{border-color:#6aa68c;background:#f1f9f4}
+#toast{position:fixed;z-index:20;bottom:26px;left:50%;transform:translateX(-50%);border-radius:12px;background:#143e33;box-shadow:var(--shadow);padding:11px 18px;color:white;max-width:92%;pointer-events:none}
+#body .entry{padding:12px 0;border-bottom:1px solid var(--border);white-space:pre-wrap;overflow-wrap:anywhere}
+#mobile,.mobile{display:none}
+body.focus aside{display:none}body.focus main{grid-template-columns:minmax(0,900px);justify-content:center}
+body.focus #out{padding-inline:clamp(22px,6vw,88px)}
+@keyframes flash{0%{background:#d9f3de;box-shadow:0 0 0 8px #d9f3de}100%{background:none;box-shadow:none}}
+.flash{animation:flash 1.05s ease-out}
+@media(min-width:881px) and (min-height:610px){
+body{height:100dvh;display:flex;flex-direction:column}main.wrap{min-height:0;width:100%;flex:1}
+aside{height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding-right:5px;align-content:start}
+main.wrap{grid-template-rows:minmax(0,1fr);gap:15px}article{height:100%;position:relative;top:0;min-height:0}
+}
+@media(max-width:1120px){
+.wrap{padding-inline:18px}main.wrap{grid-template-columns:minmax(416px,.93fr) minmax(0,1.07fr);gap:10px}section.card{padding:18px 16px}.grid{gap:7px}.grid button{font-size:13px;gap:4px}
+.edithead{padding:17px}.edithead .tabs svg,#copy small{display:none}
+#out{padding-inline:20px}footer{padding:13px 16px;gap:6px}footer button{padding:0 10px}
+.hero{padding-left:18px;min-height:129px}.hero strong{font-size:23px}
+}
+@media(max-width:880px){
+main.wrap,body.focus main{display:block;max-width:660px;padding:12px 12px 100px}
+body:not(.reading) article,.reading aside,.desktop,.brand .sep,.brand small,#expand{display:none}
+#mobile{display:flex;position:fixed;z-index:6;bottom:0;left:0;right:0;padding:11px 15px calc(11px + env(safe-area-inset-bottom));background:white;box-shadow:0 -3px 15px #1232340e;border-top:1px solid var(--border);gap:10px}
+#mobile button{height:43px;flex:1}.mobile{display:inline-flex}
+article{position:static;height:auto;min-height:56vh}#out{overflow:visible;padding-bottom:4px}
+nav .row{height:57px}.brand h1{font-size:18px}.brand>svg{width:30px}.brand{gap:6px}.wrap{padding-inline:12px}
+.toolbar{gap:1px}.toolbar .sep{margin:0 4px}.toolbar .outline{padding:0;width:34px;border:none}
+#toast{bottom:84px}textarea{font-size:16px}footer{justify-content:space-between}
+#order button{font-size:13px}aside{gap:12px}#hint{display:none}
+}
+@media(max-width:480px){.grid button{height:59px;flex-direction:column;font-size:13px;gap:3px}
+#layers button{flex-direction:row;gap:6px}.hero svg.art{right:-50px;opacity:.88}.hero strong{font-size:21px}.hero{min-height:121px;padding:13px 16px}
+.grid{gap:7px}#mode button{gap:4px;font-size:13px}.fields{grid-template-columns:1.2fr 1fr}
+.title{gap:7px}section.card{padding:16px 14px}.edithead h2{font-size:16px}.edithead{padding:15px 13px}.tabs button{padding-inline:7px}.edithead .live{display:none}
+h2{font-size:16px}.ord small{font-size:11px}.toolbar button{width:30px}#out{padding-inline:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#down{display:none}
+@media(min-width:881px) and (min-height:610px) and (max-height:878px){
+nav .row{height:59px}main.wrap{padding-block:15px}aside{gap:12px}
+section.card{padding:15px 18px}.grid{margin-top:12px;gap:8px}.grid button{height:39px}
+.hero{min-height:118px;padding-block:13px}.hero strong{font-size:23px;margin:3px 0 8px}
+.ord{margin-top:13px;padding-top:10px}
+#mode{margin:11px 0 7px}#mode button{min-height:33px}
+#rule{margin-bottom:10px}input,select{height:36px}
+.edithead{padding-block:14px}
+.block{padding:14px 0}
+}
+@media(min-width:881px) and (min-height:610px) {
+#down{display:inline-flex;align-self:center;font-size:13px;border-radius:20px;color:var(--green);background:#fff;border:1px solid #cee3d6;position:absolute;bottom:24px;z-index:2;box-shadow:0 2px 12px #0c36212b;left:50%;transform:translateX(-50%)}
+#down:hover{background:#edf9f1}
+main>div{position:relative;min-height:0}
+body.focus main>div{display:none}
+}
+body.focus main>div{display:none}
+#order button{touch-action:manipulation}
+@media(max-width:395px){#order{gap:4px}#order button{font-size:12px;padding-inline:5px;gap:4px}#order button svg{display:none}}
+@media(max-width:360px){.toolbar{gap:0}.toolbar .sep{margin:0 2px}.brand h1{font-size:16px}#mode svg{width:15px}}
+@media(max-width:880px){#copy2{font-size:14px}}
+@media(min-width:1121px){.hero strong{font-size:25px}}
+@media(max-width:351px){.hero svg.art{right:-68px}#layers button{font-size:12px;gap:3px}#layers button svg{width:14px}.edithead .line{gap:0}.edithead .title{gap:4px}.tabs button{font-size:12px;padding-inline:5px}}
+@media(min-width:881px) and (max-width:1020px){.grid button{font-size:13px;gap:3px}.grid button svg{width:16px}}
+@media(max-width:480px){#area{font-size:14px}}
+.block:focus-within .mark{background:#cbeada}
+</style></head>
+<body>
+<nav><div class="wrap row">
+<div class="brand"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 28 20 18 38 28 20 38Z" fill="#124f41"/><path d="M2 20 20 10 38 20 20 30Z" fill="#41a27c" stroke="white" stroke-width="1.7"/><path d="M2 12 20 2 38 12 20 22Z" stroke="white" stroke-width="1.7" fill="#9cd8ab"/><path d="m2 12 18-10 9 5-18 10Z" fill="#14624e"/><path d="m16 19 9-5 4 2-9 5Z" fill="white"/></svg><h1>彩平指令台</h1><span class=sep></span><small>建筑与景观设计</small></div>
+<div class=toolbar><button class=icon id=undo data-i=undo title="撤销 (Ctrl Z)"></button><button class=icon id=redo data-i=redo title="重做 (Ctrl Y)"></button><span class=sep></span><button id=reset class=icon data-i=reset title="恢复初始配置"></button><button class=outline id=help data-i=help title="使用指南"><span class=desktop>使用指南</span></button></div>
+</div></nav>
+<main class=wrap>
+<div><aside id=side>
+<button id=preset class="hero card" aria-haspopup=dialog><span class=eyebrow data-i=stack>当前预设</span><strong id=pname>四图住宅</strong><span class=swap data-i=switch>切换预设</span></button>
+<section class=card><div class=row><div class=title><span class=num>01</span><h2>图片类型</h2><small>可多选</small></div><small id=total></small></div>
+<div id=src class=grid></div>
+<div class=ord><div class=row><span>生图时的上传顺序</span><small>拖动排序 · 点击调整图号</small></div>
+<div id=order></div></div></section>
+<section class=card><div class=title><span class=num>02</span><h2>设计权限</h2></div>
+<div id=mode></div><p id=rule></p>
+<div class=fields><label>设计范围<small id=req>选填</small><input autocomplete=off id=area placeholder="如：中央两个住宅地块"></label>
+<label id=refbox>参考范围<select id=style><option>整体画法</option><option>仅植物</option><option>仅配色</option><option>仅水面</option><option>仅铺装</option></select></label></div></section>
+<section id=fine class=card><div class=row><div class=title><span class=num>03</span><h2>图层细化</h2><small id=lc></small></div><div class=line><button class=tiny id=all>全选</button><button class=tiny id=none>清空</button></div></div>
+<div class=grid id=layers></div>
+<p class=caption>按需添加细节。未选的图层仍遵循原图和设计权限。</p></section>
+</aside><button id=down hidden>图层细化 ↓</button></div>
+<article class=card>
+<div class="row edithead"><div class=title><h2>生图提示词</h2><span id=count></span></div><div class=line><div class=tabs><button data-i=edit id=edit>分段编辑</button><button data-i=eye id=preview>全文预览</button></div><button class=icon id=expand data-i=expand title="专注编辑"></button></div></div>
+<div id=warning role=status hidden></div>
+<div id=out><div id=content></div><div id=plain hidden></div></div>
+<footer><button id=logBtn data-i=history title="查看当前页面暂存的手动修改">修改记录</button><button class=outline id=save data-i=download>下载 TXT</button><button class="primary desktop" id=copy data-i=copy>复制全文<small>Ctrl + Enter</small></button></footer>
+</article></main>
+<div id=mobile><button id=jump class=outline></button><button id=copy2 data-i=copy class=primary>复制全文</button></div>
+<dialog id=dialog><div class=row><h2 id=heading></h2><button class=icon data-i=close id=close title="关闭"></button></div><div id=body></div></dialog>
+<div id=toast hidden role=status></div>
+<script>
+
+const $=id=>document.getElementById(id),names=['建筑总平面黑白线稿','卫星地图截图','地图路网截图','希望学习的表现风格','用地红线图','手绘设计草图','已有总平面彩图'],short=['建筑线稿','卫星图','路网图','参考图','红线图','手绘草图','已有彩图'],layers='场地基础 周边建筑 城市道路 人行系统 水体 基础绿地 内部车行 内部步行 硬质景观 功能场地 灌木地被 乔木 建筑投影 主体建筑 图面信息'.split(' '),
+presets=[['A　线稿填色',[0],0],['B　线稿深化',[0],1],['C　卫星转绘',[1,2],0],['D　界内自主设计',[1,4],2],['E　草图深化',[0,5],1],['F　彩图换风格',[6,3],0],['四图住宅',[0,1,2,3],1]]
+let pics=[],mode=0,set=new Set(),edits=new Map(),blocks=[],has=i=>pics.includes(i),num=i=>'图'+(pics.indexOf(i)+1)
+function compose(){
+let list=[],put=(id,t)=>list.push([id,t]),base=[0,6,1,2,4,5].find(has),design=mode>0,ref=has(3),sty=$('style').selectedIndex,full=ref&&!sty,zone=$('area').value.trim()
+if(base===undefined)return []
+put('图片分工',pics.map((v,i)=>'图'+(i+1)+'：'+names[v]+'。').join(''))
+put('几何控制','严格以'+num(base)+'的画幅、比例和方向为准，生成一张建筑景观彩色总平面图。'+(has(4)?'以'+num(4)+'的红线限定范围，保留全部折点和凹口，线外仅转绘现状。':'')+(zone?'本次重点范围为'+zone+'。':'')+'保持已有场地边界、建筑轮廓、数量、朝向、间距、道路走向、交叉口、水体岸线及周边空间关系。禁止移动、旋转、增减、拉伸、简化或重新排列已确定的建筑及道路。')
+if(has(0)&&has(6))put('彩图用途','已有彩图仅补充与线稿吻合的景观分区，冲突处按建筑线稿。')
+if(has(1)||has(2))put('现状依据',(has(0)||has(6)?'项目内部优先遵循'+num(base)+'的设计，项目外部按现状转绘。':'')+(has(1)?'由'+num(1)+'卫星影像识别现状植被、建筑基底与水陆关系。':'')+(has(2)?'依据'+num(2)+'地图核对路网走向、桥位和路口关系。':'')+'按共同地标对齐，去除地图界面，遮挡处简化表达。')
+if(has(5))put('草图',design?'按草图落实入口、功能分区和动线意图，箭头与圈线作为示意，避让既有建筑与道路，去掉笔迹。':'草图只辅助识别已画内容，不落实新增设计。')
+put('设计权限',mode===0?'只对现有内容转绘填色，保留原有功能分区和留白，不新增道路、景观节点或设施。':('自动识别建筑功能、场地边界、建筑入口、车行与步行系统、现状植被和水系。对已有设计进行精细填色，'+(mode===1?'仅在项目内部尚未设计的空白处补全景观。':'仅在指定可设计范围内自主组织功能、动线和活动节点，先判断使用人群、来向与停留需求。')+'新增内容不得占用保留设施和通行空间。'))
+if(set.has(13)&&!set.has(12))put('光影','采用统一方向的半透明建筑投影。');if(!set.has(13))put('住宅建筑','住宅项目主体建筑采用干净的纯白色屋顶，保留原始建筑凹凸关系及单元组合，搭配细灰轮廓。'+(set.has(12)?'':'采用统一方向的半透明建筑投影。'))
+if(design)put('景观组织','住宅组团根据空间尺度组织中心花园、宅间绿地、入户空间和休憩节点。对范围内未完成的公园、滨水绿地及人行空间，结合现有边界补充设计，保证动线连续、功能合理、尺度协调、自然衔接。')
+let paint=i=>ref&&(full||sty===2||sty===1&&[10,11].includes(i)||sty===3&&i===4||sty===4&&[3,8].includes(i))
+put('环境层次','周边环境保留真实建筑及道路关系，'+(full||ref&&sty===2?'':('以浅灰白建筑、低饱和绿地、浅灰道路统一表达，'))+'降低周边环境的对比度，突出项目地块。')
+let fixed=['对齐边界折点和道路交点，保留原始退界。','周边建筑按原有疏密和朝向表达，弱化屋顶细节。','保留各级道路实际宽度、中央分隔带和路口转角。','依现有人行道边线区分步行铺装、树池与过街位置。','核对支流汇入口与桥下水路，区分岸线、水面和驳岸。','保留草坪完整轮廓，林缘深浅过渡。','核对车行入口、回车场和地库坡道，保持通行净空。','区分主园路、次园路和入户路，保留分叉与转折。','依原铺装边界表现台阶、平台和广场分缝。','按已标明用途区分运动、儿童及休憩场地。','按原种植范围区分绿篱、灌木和地被。','按已知树位表现行道树、组团树与孤植树，树冠大小有别。','建筑投影方向统一，采用半透明短影，不推测实际层数。','主体建筑屋顶保持纯白，细灰描边，保留山墙、连廊、单元凹凸与联排分户线，树冠不遮屋顶。','仅保留已核实的图面标注，指北针、比例尺与楼号无依据时留待后期叠加。']
+let more={3:'缺失段顺接现有人行道，树池避开出入口。',4:'仅在已有水岸补充滨水步道与休息点，不开挖新水体。',5:'优先形成连续开敞草坪。',6:'缺失段按概念示意补必要连接，不另开城市路口。',7:'从已知入口接至单元门，支路就近汇入主路。',8:'入口铺装顺应建筑轴线，节点结合停留空间。',9:'场地允许时将儿童活动区与看护座椅相邻布置，安静区避开车流。',10:'转角用低矮地被，花境集中于入口。',11:'沿街规则排列，庭院疏密成组。'}
+fixed.forEach((s,i)=>{if(set.has(i))put(layers[i],s+(design&&more[i]?'在可设计区域内，'+more[i]:'')+(!paint(i)?({4:'水面采用灰蓝色柔和纹理。',8:'硬质铺装用暖灰色。',5:'草坪以浅绿色为主。'}[i]||''):''))})
+if(ref)put('风格参考','参考'+num(3)+'。'+(full?'参考所附风格图片的绘图方式、植物表现、色彩体系、材质纹理、铺装细节、景观组织及阴影处理。参考图仅用于提取表现语言及适用的设计手法，不迁移其建筑布局、地块形状及道路结构。':'仅提取参考图的'+['','树冠笔触、植物层次与透明度','色彩体系和明暗关系','水面纹理和水色','铺装材质和分缝画法'][sty]+'，不迁移任何布局。')+'主体白色屋顶与已有几何优先。'+(!design?'景观组织只参考视觉层次，不改变空间设计。':''))
+put('输出','采用严格垂直正投影的建筑景观彩色总平面表现方式，图面清晰、精细、专业，建筑与景观主次分明。禁止透视变形、倾斜鸟瞰、虚构建筑、无依据增加大型水体、越界设计、无关文字、乱码及水印。按原比例高清输出一张。')
+return list}
+
+function draw(){
+let seed=87243,r=()=>((seed=seed*16807%2147483647)/2147483647)
+let a='<svg class="art" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="fade"><stop stop-color="#e6f1e3"/><stop offset=".22" stop-color="#e6f1e3" stop-opacity="0"/></linearGradient><pattern id="mesh" width="32" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L32 16M32 0L0 16" stroke="#86ac95" stroke-width=".4" opacity=".45"/></pattern></defs><rect width="420" height="150" fill="url(#mesh)"/>'
+function path(d,c,w,fill='none'){a+='<path d="'+d+'" fill="'+fill+'" stroke="'+c+'" stroke-width="'+w+'"/>'}
+function poly(d,fill,c='#618974',w=.65){a+='<polygon points="'+d+'" fill="'+fill+'" stroke="'+c+'" stroke-linejoin="round" stroke-width="'+w+'"/>'}
+function dot(x,y,rx,ry,f,s='none'){a+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" stroke="'+s+'" stroke-width=".45"/>'}
+for(let i=0;i<10;i++)path('M35 '+(45+i*6)+' Q100 '+(42+i*6)+' 126 '+(15+i*5)+' T225 -20','#acc7ad',.5)
+poly('33,142 360,-22 477,28 417,150 50,167','#bedbb1','#a2c09e')
+let river='M-10 156 C122 160 137 102 220 119 S339 154 438 54'
+for(let [c,w] of [['#83ad91',60],['#edf4db',58],['#a2cb95',47],['#629e91',34],['#a6dad3',32]])path(river,c,w)
+for(let i of [-11,-8,8,12])a+='<path d="'+river+'" stroke="#d4f1e7" transform="translate(0 '+i+')" fill="none" stroke-width=".65"/>'
+for(let d of ['M86 130 L290 28 Q298 24 306 28L394 72','M151 60L289 129','M181 85L341 5','M291 129L451 49','M227 98L371 26','M237 37L353 95']){path(d,'#89ac8b',8);path(d,'#fffdf2',7)}
+path('M108 160Q140 128 171 141T267 152M315 134 Q378 130 400 101 T436 105','#fff9de',3)
+function tree(x,y,z=4,fall=false){
+let c=fall?'#e6a455':['#469576','#7eba78','#96c67e','#5caa76','#418265'][Math.floor(r()*5)]
+dot(x+z*.7,y,z*1.35,z*.51,'#64977166')
+path('M'+x+' '+y+'v-'+(z*1.5),'#527256',.8)
+dot(x,y-z*1.65,z,z*(1+r()*.47),c,fall?'#bb883f':'#598e64')
+dot(x-z*.33,y-z*2,z*.55,z*.66,'#ffffc044')
+}
+for(let i=0;i<80;i++){let x=100+r()*330,y=119-(x-110)*.5-r()*9;tree(x,y,2+r()*5,r()<.09)}
+function building(x,y,w,l,h){
+a+='<g transform="translate('+x+' '+y+')">'
+poly('0,0 '+w+','+(-w/2)+' '+(w+h*.68)+','+(-w/2+h*.18)+' '+(h*.68)+','+h*.18,'#66997877','none')
+for(let [side,width,scale,col] of [[1,w,-.5,'#bed4ca'],[-1,l,.5,'#fffcf2']]){
+a+='<g transform="matrix('+side+' '+(scale*side)+' 0 1 0 0)">'
+poly('0,0 '+width+',0 '+width+',-'+h+' 0,-'+h,col,'#527a70')
+for(let v=4;v<h-1;v+=5){
+path('M0 -'+v+'h'+width,'#8da99e',.4)
+for(let j=2;j<width-1;j+=4)a+='<rect x="'+j+'" y="-'+(v-1)+'" width="2.1" height="2" fill="'+(side===1?'#78988e':'#b5c9bf')+'"/>'
+}
+a+='</g>'}
+a+='<g transform="translate(0 -'+h+')">'
+poly('0,0 '+w+',-'+w*.5+' '+(w-l)+',-'+(w+l)*.5+' -'+l+',-'+l*.5,'#fffff9','#547d6d')
+path('M-4 -2L'+(w-4)+' -'+(w*.5+2),'#adbfaf',.6)
+poly('3,-4 10,-7.5 5,-10 -2,-6.5','#e7ede5','#87a79b',.45)
+a+='</g></g>'}
+for(let v of [[286,34,32,15,17],[238,57,32,15,31],[200,76,25,14,20],[324,52,30,16,32],[279,75,27,16,43],[230,93,31,15,24],[365,71,27,14,21],[319,95,30,16,36],[276,113,28,14,19]]){building(...v);for(let i=0;i<6;i++)tree(v[0]+i*6,v[1]-i*3+4,2.4+r()*2,r()<.12)}
+for(let i=0;i<95;i++){let x=90+r()*330,y=x<172?141-(x-90)*.52:x<237?96+(x-172)*.08:x<318?103+(x-237)*.13:111-(x-318)*.48;tree(x,y-r()*9,r()*4+2,r()<.13)}
+for(let i=0;i<45;i++){let x=315+r()*118;tree(x,163-(x-315)*.52+r()*15,r()*5+2,r()<.15)}
+for(let [c,w] of [['#618c80',10],['#fff6d8',8],['#eab465',5]])path('M346 98L406 128',c,w)
+a+='<rect width="421" height="151" x="-0.5" y="-0.5" fill="url(#fade)"/><path d="M123 49h14m-7 -7v14M172 29h9m-4.5-4.5v9" stroke="#75a88d" stroke-width=".65"/></svg>'
+$('preset').insertAdjacentHTML('afterbegin',a)}
+
+const paths={
+undo:'M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12',redo:'M15 4l6 6-6 6m6-6H10a6 6 0 0 0 0 12',reset:'M3 5v6h6M3 11a9 9 0 1 1 2 7',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14m0 3h.01',
+stack:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',switch:'M3 7h17l-4-4M21 17H4l4 4',edit:'M13 4H4v16h16v-9M9 15l1-4 9-9 3 3-9 9z',eye:'M2 12Q12 -4 22 12 12 28 2 12M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',expand:'M3 9V3h6M15 3h6v6M3 15v6h6m6 0h6v-6',shrink:'M9 3v6H3M21 9h-6V3M9 21v-6H3m18 0h-6v6',copy:'M9 8h12v14H9zM5 16H3V2h12v2',download:'M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6',history:'M3 5v6h6M3 11a9 9 0 1 1 2 7M12 7v6l4 2',close:'M5 5l14 14M5 19 19 5',
+plan:'M3 3h18v18H3zM3 13h7V3m0 6h11m-6 0v7m0 4v1',world:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6 3V5',photo:'M3 3h18v18H3zM3 17l6-6 5 5 3-3 4 4M16 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',boundary:'M3 9h4v4H3zM17 2h4v4h-4zM16 17h4v4h-4zM7 11l10-7m2 2-1 11M5 13l11 6',pen:'M4 20l1-5L18 2l4 4-13 13-5 1M15 5l4 4M5 15l4 4M14 21h7',paint:'M12 2a10 10 0 1 0 0 20c5 0-3-8 5-8s5-12-5-12M6 12h.5M9 7h.5m4.5 0h.5M18 10h.5',
+lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',wand:'M3 18 14 7l3 3L6 21zM11 10l3 3M6 3v5M3.5 5.5h5M20 13v6m-3-3h6M19 1v4m-2-2h4',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 16v-5m0-4h.01',grip:'M8 5h.1M16 5h.1M8 12h.1M16 12h.1M8 19h.1M16 19h.1',building:'M2 21h20M4 21V7l10-4v18m1-10h5v10M8 10h2m-2 4h2m-2 4h2',water:'M2 7q3-4 7 0t7 0q3-3 6 0M2 12q3-4 7 0t7 0q3-3 6 0M2 17q3-4 7 0t7 0q3-3 6 0',tree:'M12 22v-8M8 18a5 5 0 0 1-2-9 6 6 0 1 1 12 0 5 5 0 0 1-2 9z',road:'M7 3 3 21M17 3l4 18M12 3v3m0 5v3m0 5v2',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',file:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6',target:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 1v4m0 14v4M1 12h4m14 0h4',check:'M4 12l5 5L20 6'}
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='grip'?3.7:1.75)+'" fill="none"><path d="'+(paths[k]||paths.stack)+'"/></svg>'
+document.querySelectorAll('[data-i]').forEach(n=>{n.insertAdjacentHTML('afterbegin',icon(n.dataset.i));if(n.title)n.setAttribute('aria-label',n.title)})
+const srcIcons='plan world map photo boundary pen paint'.split(' '),layerIcons='boundary building road map water tree road map plan target tree tree sun building file'.split(' ')
+const symbols={'图片分工':'photo','几何控制':'target','现状依据':'map','设计权限':'lock','住宅建筑':'building','景观组织':'tree','环境层次':'stack','风格参考':'paint','输出':'file','草图':'pen'}
+
+let past=[],future=[],reading=false,preview=false,last='',when=0,drag=-1
+const narrow=()=>matchMedia('(max-width:880px)').matches
+function state(){return {pics:pics.slice(),mode,area:$('area').value,style:$('style').selectedIndex,sel:[...set],manual:[...edits]}}
+function snapshot(){return JSON.stringify(state())}
+function change(fn,group=''){
+let before=snapshot();fn()
+if(snapshot()===before)return
+if(!group||last!==group||Date.now()-when>1000)past.push(before)
+last=group;when=Date.now();if(past.length>80)past.shift();future=[]
+}
+function hist(back){
+let ss=back?past:future;if(!ss.length)return
+;(back?future:past).push(snapshot())
+let s=JSON.parse(ss.pop());pics=s.pics;mode=s.mode;set=new Set(s.sel);edits=new Map(s.manual);$('area').value=s.area;$('style').selectedIndex=s.style
+last='';render();notify(back?'已撤销':'已重做')
+}
+function current(){return presets.findIndex(([,p,m])=>mode===m&&pics.join()==p.join())}
+function modal(title){$('heading').textContent=title;$('body').replaceChildren();$('dialog').showModal();return $('body')}
+function button(parent,html,action,cl='',on){
+let b=document.createElement('button');b.innerHTML=html;b.onclick=action;b.className=cl;if(on!==undefined){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}parent.append(b);return b}
+let timer
+function notify(t){clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,2200)}
+function full(){return blocks.map(b=>b.t.value.trim()).filter(Boolean).join('\n\n')}
+function size(t){if(t.clientWidth){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}}
+function fit(){blocks.forEach(b=>size(b.t))}
+function sync(){
+let v=full(),warning='',need=mode===2&&!has(4)&&!$('area').value.trim()
+if(!blocks.length)warning='请先选择底图，单独的参考图不能确定场地。'
+else if(need)warning='请填写设计范围或选择红线图，再复制提示词。'
+else if(!v)warning='内容为空，请还原段落或添加文字。'
+let invalid=!!warning
+if(!invalid&&blocks.some(b=>b.t.value!==b.s)){
+if((!has(3)&&/参考图|风格图/.test(v))||(!has(1)&&/卫星/.test(v))||Array.from(v.matchAll(/图(\d+)/g)).some(m=>Number(m[1])>pics.length))warning='手动修改的内容可能引用了未选图片，请核对图号。'
+}
+$('warning').textContent=warning;$('warning').hidden=!warning
+$('count').textContent=v.length+' 字'
+$('copy').disabled=$('save').disabled=invalid
+$('copy2').innerHTML=icon(invalid?'edit':'copy')+(invalid?'补充信息':'复制全文')
+$('copy2').onclick=()=>{if(invalid){mobile(false);if(!blocks.length||need)$(blocks.length?'area':'src').scrollIntoView({block:'center'});else{mobile(true);view(false)};notify(warning)}else copy()}
+$('undo').disabled=!past.length;$('redo').disabled=!future.length
+$('logBtn').innerHTML=icon('history')+'修改记录'+(edits.size?' · '+edits.size:'')
+$('plain').textContent=v
+$('jump').innerHTML=reading?icon('stack')+'返回配置':icon('file')+'查看指令 · '+v.length
+}
+let configY=0,readingY=0
+function mobile(on){if(reading!==on){if(reading)readingY=window.scrollY;else configY=window.scrollY}reading=on;document.body.classList.toggle('reading',on);sync();fit();window.scrollTo(0,on?readingY:configY)}
+function view(on){
+preview=on;$('content').hidden=on;$('plain').hidden=!on
+for(let i of ['edit','preview']){let a=(i==='preview')===on;$(i).classList.toggle('on',a);$(i).setAttribute('aria-pressed',a)}
+fit();$('out').scrollTop=0}
+function go(id){
+if(narrow()||preview)return
+let b=blocks.find(o=>o.id===id);if(!b)return
+let root=$('out'),box=b.d.getBoundingClientRect(),r=root.getBoundingClientRect()
+if(box.top<r.top||box.bottom>r.bottom)root.scrollTop+=box.top-r.top-2
+b.d.classList.add('flash')
+}
+function reorder(i,j){if(i===j||i<0)return;change(()=>pics.splice(j,0,pics.splice(i,1)[0]));render();go('图片分工')}
+function choose(i){
+if(pics.length<2)return
+let d=modal('调整上传顺序');d.innerHTML='<p>将「'+short[pics[i]]+'」移到以下位置，其他图片自动顺延。</p>'
+pics.forEach((p,j)=>button(d,'图 '+(j+1)+'　'+short[p],()=>{$('dialog').close();reorder(i,j)},'choice',i===j))}
+function render(target){
+prev=state();let scroll=$('out').scrollTop
+for(let id of ['order','content'])$(id).replaceChildren()
+let selected=current()
+$('pname').textContent=selected===-1?'自定义组合':presets[selected][0].split('　').pop()
+$('total').textContent='已选 '+pics.length+' 张'
+$('refbox').hidden=!has(3)
+$('lc').textContent=set.size+' / 15'
+$('req').textContent=mode===2&&!has(4)?'必填':'选填'
+$('rule').innerHTML=icon('info')+['保留现有布局和留白，只改变表现方式。','保留已有设计，只在项目内的空白区域补充景观。','保留已有建筑和道路，在限定范围内组织新方案。'][mode]
+for(let [id,test] of [['mode',i=>mode===i],['src',has],['layers',i=>set.has(i)]])
+Array.from($(id).children).forEach((b,i)=>{b.classList.toggle('on',test(i));b.setAttribute('aria-pressed',test(i))})
+$('all').disabled=set.size===15;$('none').disabled=!set.size
+if(!pics.length)$('order').innerHTML='<small>选择图片类型后，这里会自动编号。</small>'
+pics.forEach((p,i)=>{
+let b=button($('order'),icon('grip')+'<b>'+ (i+1)+'</b>'+short[p],()=>choose(i))
+b.title='调整'+num(p)+' '+short[p];b.draggable=true
+b.ondragstart=e=>{drag=i;e.dataTransfer.setData('text/plain',short[p]);e.dataTransfer.effectAllowed='move'}
+b.ondragover=e=>{if(drag>=0){e.preventDefault();b.classList.add('over')}}
+b.ondragleave=()=>b.classList.remove('over')
+b.ondrop=e=>{e.preventDefault();b.classList.remove('over');reorder(drag,i);drag=-1}
+b.ondragend=()=>{drag=-1}
+})
+blocks=compose().map(([id,s])=>{
+let key=id+'|'+(/图\d/.test(s)?pics.join(','):'')+'|'+mode+'|'+s,d=document.createElement('div')
+let idx=layers.indexOf(id)
+d.className='block';d.innerHTML='<div class=row><div class=title><span class=mark>'+icon(symbols[id]||layerIcons[idx])+'</span>'+id+'</div><div class=line></div></div><textarea spellcheck=false rows=1></textarea>'
+let t=d.lastChild,bar=d.querySelector('.line')
+t.setAttribute('aria-label',id);t.value=edits.get(key)??s;d.classList.toggle('dirty',edits.has(key))
+function write(g){change(()=>{if(t.value===s)edits.delete(key);else edits.set(key,t.value)},g);d.classList.toggle('dirty',edits.has(key));size(t);sync()}
+t.oninput=()=>write(key)
+button(bar,'还原',()=>{t.value=s;write('')},'tiny restore').title='还原本段'
+button(bar,icon('pen'),()=>t.focus(),'icon').title='编辑'+id
+$('content').append(d);return {d,t,id,s,key}
+})
+if(!blocks.length)$('content').innerHTML='<div style="text-align:center;padding:70px 10px;color:#75887c">选择图片类型后，提示词将在这里显示。</div>'
+fit();sync();$('out').scrollTop=scroll;if(target)go(target);shortcut()}
+function preset(i){change(()=>{pics=presets[i][1].slice();mode=presets[i][2];set.clear();$('area').value='';$('style').selectedIndex=0});render();$('out').scrollTop=0}
+$('preset').onclick=()=>{
+let d=modal('选择工作预设')
+d.innerHTML='<p>切换会重设图片、权限、范围和图层。手动改过的段落暂存于修改记录，可撤销切换。</p>'
+for(let i of [6,0,1,2,3,4,5]){
+let [n,p,m]=presets[i]
+button(d,'<b>'+(i===6?icon('building'):n[0])+'</b><span>'+n.split('　').pop()+'<small>'+p.map(j=>short[j]).join(' + ')+'　·　'+['只填色','空白补全','自主设计'][m]+'</small></span>',()=>{$('dialog').close();preset(i)},'choice',current()===i)}}
+$('reset').onclick=()=>{let d=modal('恢复四图住宅示例？');d.innerHTML='<p>恢复默认选项并清除当前手动修改。可用撤销找回。</p>';button(d,'确认恢复',()=>{$('dialog').close();change(()=>{pics=[0,1,2,3];mode=1;edits.clear();set.clear();$('style').selectedIndex=0;$('area').value=''});render();$('out').scrollTop=0},'primary').style.marginTop='18px'}
+$('help').onclick=()=>{modal('使用指南').innerHTML='<h3>1　告诉指令台你有哪些图</h3><p>选择预设或逐项勾选图片类型。这里不上传文件。按编号把原图发到豆包或 GPT，图号可拖动或点击调整。</p><h3>2　决定可以修改的范围</h3><p>只填色保留所有留白。空白补全适合已有住宅方案。自主设计需要红线图或明确的范围。参考图只控制画法，不能改变建筑和路网。</p><h3>3　补充细节并检查全文</h3><p>选中的图层会按权限补充细节。直接点文字编辑。条件变化时，暂时不适用的手改段落可在修改记录查看，切回原条件可恢复。复制前核对图号和修改范围。</p><h3>4　复制给生图工具</h3><p>复制或下载只包含正文。Ctrl + Enter 复制全文，Ctrl + Z 撤销。草稿仅在本页暂存，刷新或关闭前请下载 TXT。</p>'}
+$('logBtn').onclick=()=>{let d=modal('手动修改记录');d.innerHTML='<p>按配置暂存每段的最新文字。切回原条件时恢复。刷新或关闭页面后清空。</p>'
+if(!edits.size)d.innerHTML+='<p style="margin-top:20px">还没有手动修改过的段落。</p>'
+for(let [key,v] of [...edits].reverse()){let item=document.createElement('div');item.className='entry';item.textContent=key.split('|')[0]+' · '+(blocks.some(b=>b.key===key)?'使用中':'暂存')+'\n'+(v||'已清空');d.append(item)}}
+$('close').onclick=()=>$('dialog').close()
+$('dialog').onclick=e=>{if(e.target===$('dialog')){let r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}}
+
+short.forEach((n,i)=>button($('src'),icon(srcIcons[i])+n,()=>{change(()=>{if(has(i))pics=pics.filter(x=>x!==i);else pics.push(i)});render('图片分工')}))
+;['只填色','空白补全','自主设计'].forEach((n,i)=>button($('mode'),icon(['lock','edit','wand'][i])+n,()=>{change(()=>mode=i);render('设计权限')}))
+layers.forEach((n,i)=>button($('layers'),icon(layerIcons[i])+n,()=>{change(()=>set.has(i)?set.delete(i):set.add(i));render(n)}))
+$('all').onclick=()=>{change(()=>set=new Set(layers.keys()));render('场地基础')}
+$('none').onclick=()=>{change(()=>set.clear());render()}
+let prev=state()
+function field(group){let post=state(),pre={...post,[group]:prev[group]}
+if(pre[group]!==post[group]){if(last!==group||Date.now()-when>1000)past.push(JSON.stringify(pre));last=group;when=Date.now();future=[]}
+render(group==='area'?'':'风格参考')}
+$('area').oninput=()=>field('area')
+$('style').onchange=()=>field('style')
+$('edit').onclick=()=>view(false);$('preview').onclick=()=>view(true)
+$('undo').onclick=()=>hist(true);$('redo').onclick=()=>hist(false)
+$('expand').onclick=()=>{let on=document.body.classList.toggle('focus');$('expand').innerHTML=icon(on?'shrink':'expand');$('expand').title=on?'退出专注 (Esc)':'专注编辑';$('expand').setAttribute('aria-label',$('expand').title);fit()}
+$('jump').onclick=()=>mobile(!reading)
+async function copy(){
+if($('copy').disabled)return
+let v=full()
+try{await navigator.clipboard.writeText(v)}catch{
+let t=document.createElement('textarea');document.body.append(t);t.value=v;t.select()
+let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove()
+if(!ok){mobile(true);view(true);let r=document.createRange();r.selectNodeContents($('plain'));getSelection().removeAllRanges();getSelection().addRange(r);notify('已选中全文，请手动复制');return}}
+notify('已复制 '+v.length+' 字')}
+$('copy').onclick=copy
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+full()],{type:'text/plain'}));a.download='彩平指令-'+$('pname').textContent+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1600)}
+document.onkeydown=e=>{if($('dialog').open||e.isComposing)return
+if(e.key==='Escape'&&document.body.classList.contains('focus'))$('expand').click()
+if(e.ctrlKey||e.metaKey){let k=e.key.toLowerCase();if(k==='enter'){e.preventDefault();copy()}else if(['z','y'].includes(k)&&!['INPUT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();hist(k==='z'&&!e.shiftKey)}}}
+window.onresize=()=>{if(narrow()&&document.body.classList.contains('focus'))$('expand').click();fit()}
+function shortcut(){ $('down').hidden=$('fine').getBoundingClientRect().top<$('side').getBoundingClientRect().bottom-42 }
+$('side').onscroll=shortcut
+$('down').onclick=()=>{$('side').scrollTo({top:$('side').scrollHeight,behavior:'smooth'})}
+new ResizeObserver(shortcut).observe($('side'));new ResizeObserver(shortcut).observe($('order'))
+draw();pics=[0,1,2,3];mode=1;render();view(false);shortcut();
+</script></body></html>
